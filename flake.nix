@@ -27,6 +27,28 @@
     {
       formatter = forAllSystems formatterFor;
 
+      # The gate: `nix flake check`.
+      checks = forAllSystems (pkgs: {
+        # Every Nix file is formatted as `nix fmt` would leave it.
+        format = pkgs.runCommand "format-check" { nativeBuildInputs = [ (formatterFor pkgs) ]; } ''
+          cp -r ${self} src
+          chmod -R u+w src
+          cd src
+          HOME=$TMPDIR treefmt --ci --tree-root .
+          touch $out
+        '';
+
+        # The vendored agent kit is unedited, and AGENTS.md's Bindings are complete.
+        agent-kit = pkgs.runCommand "agent-kit-check" { } ''
+          cd ${self}
+          bash ai/sync.sh --check .
+          touch $out
+        '';
+
+        # The app builds.
+        package = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
+      });
+
       packages = forAllSystems (pkgs: rec {
         hovrly = pkgs.callPackage ./nix/package.nix { };
         default = hovrly;
