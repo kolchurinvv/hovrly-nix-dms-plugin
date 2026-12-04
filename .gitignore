@@ -6,3 +6,5 @@ electron-builder.yml
 .DS_*
 .Trashes
 Thumbs.db
+result
+result-*
