@@ -15,8 +15,18 @@
         "aarch64-darwin"
       ];
       forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
+
+      # nixfmt over every Nix file but tack's generated resolver, which
+      # `tack init --resolver` rewrites.
+      formatterFor =
+        pkgs:
+        pkgs.nixfmt-tree.override {
+          settings.global.excludes = [ ".tack/default.nix" ];
+        };
     in
     {
+      formatter = forAllSystems formatterFor;
+
       packages = forAllSystems (pkgs: rec {
         hovrly = pkgs.callPackage ./nix/package.nix { };
         default = hovrly;
@@ -29,6 +39,7 @@
             pkgs.electron
             pkgs.tack
             pkgs.just
+            (formatterFor pkgs)
           ];
           # The app runs on the electron above, so npm must not download the
           # Electron 13 binary package.json names.
