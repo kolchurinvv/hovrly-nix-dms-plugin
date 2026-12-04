@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "_comment": "Yolo-but-guarded profile, from ai/templates/claude.settings.json. Autonomy is granted here, and holds only while the execution policy (ai/00) is honoured; AGENTS.md's Autonomy row says what it covers and what these rules don't catch. Merging and pushes to master ask; force-pushes and flake.lock edits are denied; cluster and tailnet commands ask, as the user's own rules require.",
+  "permissions": {
+    "allow": [
+      "Bash(*)",
+      "Edit(**)",
+      "Write(**)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(gh pr *)",
+      "Bash(gh run *)",
+      "WebSearch"
+    ],
+    "ask": [
+      "Bash(gh pr merge*)",
+      "Bash(git push *master*)",
+      "Bash(kubectl *)",
+      "Bash(helm *)",
+      "Bash(k9s*)",
+      "Bash(headscale *)",
+      "Bash(tailscale *)"
+    ],
+    "deny": [
+      "Edit(**/flake.lock)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)"
+    ]
+  }
+}
