@@ -1,0 +1,49 @@
+{
+  lib,
+  buildNpmPackage,
+  electron,
+  makeWrapper,
+}:
+
+let
+  manifest = lib.importJSON ../package.json;
+in
+buildNpmPackage {
+  pname = manifest.name;
+  inherit (manifest) version;
+
+  src = lib.fileset.toSource {
+    root = ../.;
+    fileset = lib.fileset.unions [
+      ../package.json
+      ../package-lock.json
+      ../app
+    ];
+  };
+
+  npmDepsHash = "sha256-zdL2Uypu7691Onm0F3ltSmqNfTs0uFTjuNAKmUFm5BU=";
+
+  # package.json's postinstall calls macOS's codesign, and the electron
+  # package's install script downloads Electron 13. Neither may run here:
+  # the app runs on nixpkgs' Electron instead.
+  npmFlags = [ "--ignore-scripts" ];
+  env.ELECTRON_SKIP_BINARY_DOWNLOAD = "1";
+
+  # `npm run build` is electron-builder for macOS; the app ships as source.
+  dontNpmBuild = true;
+
+  nativeBuildInputs = [ makeWrapper ];
+
+  postInstall = ''
+    makeWrapper ${lib.getExe electron} $out/bin/${manifest.name} \
+      --add-flags $out/lib/node_modules/${manifest.name}
+  '';
+
+  meta = {
+    inherit (manifest) description;
+    homepage = "https://github.com/kolchurinvv/hovrly-nix-dms-plugin";
+    license = lib.licenses.mit;
+    mainProgram = manifest.name;
+    inherit (electron.meta) platforms;
+  };
+}
