@@ -24,7 +24,15 @@
 
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {
-          packages = [ ];
+          packages = [
+            pkgs.nodejs
+            pkgs.electron
+            pkgs.tack
+            pkgs.just
+          ];
+          # The app runs on the electron above, so npm must not download the
+          # Electron 13 binary package.json names.
+          ELECTRON_SKIP_BINARY_DOWNLOAD = "1";
         };
       });
     };
