@@ -1,0 +1,34 @@
+# Everyday commands. Run them in the dev shell (`nix develop`), which has
+# just, npm, electron and tack; `check`, `fmt` and `build` only need nix.
+
+# List the recipes.
+default:
+    @just --list
+
+# The gate: Nix formatting, the agent kit, and the package build.
+check:
+    nix flake check -L
+
+# Format the Nix files.
+fmt:
+    nix fmt
+
+# Build the app's Nix package into ./result.
+build:
+    nix build -L
+
+# Install npm dependencies from package-lock.json, skipping install scripts.
+install:
+    npm ci --ignore-scripts
+
+# Run the app from source on the dev shell's Electron.
+start:
+    DEV=true electron .
+
+# Move pins (all of them, or those named) and rewrite .tack/pins.lock.json.
+update *PINS:
+    tack update {{ PINS }}
+
+# Show how far the pins have drifted upstream, without writing the lock.
+look:
+    tack look
