@@ -25,6 +25,11 @@ just start     # run the app from source
 just build     # the Nix package, into ./result
 ```
 
+Starting the app, by `just start` or the built package, connects to upstream
+Hovrly's servers: its MySQL at `db.hovrly.com` and update checks at
+`app.hovrly.com`. Making it fully local is
+[#2](https://github.com/kolchurinvv/hovrly-nix-dms-plugin/issues/2).
+
 **Status:** the package builds, but the app doesn't run yet. It uses
 `electron.remote`, which Electron 14 removed, and nixpkgs ships Electron 35
 and later. Porting it to current Electron is the next step.

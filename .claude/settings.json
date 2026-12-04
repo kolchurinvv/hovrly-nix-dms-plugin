@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
-  "_comment": "Yolo-but-guarded profile, from ai/templates/claude.settings.json. Autonomy is granted here, and holds only while the execution policy (ai/00) is honoured; AGENTS.md's Autonomy row says what it covers and what these rules don't catch. Merging and pushes that name master ask; force-pushes and edits to the generated baselines (.tack/pins.lock.json, .tack/default.nix, package-lock.json) are denied. For the user's rule on cluster and tailnet access, any command whose text contains kube, k3s, k8s, k9s, helm, headscale or tailscale asks, as does every ssh and scp; reaching them another way, such as curl to an API server, isn't matched.",
+  "_comment": "Yolo-but-guarded profile, from ai/templates/claude.settings.json. Autonomy is granted here, and holds only while the execution policy (ai/00) is honoured; AGENTS.md's Autonomy row says what it covers and what these rules don't catch. Merging and pushes that name master ask; force-pushes and edits to the generated baselines (.tack/pins.lock.json, .tack/default.nix, package-lock.json) are denied. For the user's rule on cluster and tailnet access, any command whose text contains kube, k3s, k8s, k9s, helm, headscale or tailscale asks, as does every ssh and scp; reaching them another way, such as curl to an API server, isn't matched. Starting the app asks too (just start, npm start, nix run ., electron ., bin/hovrly), since it contacts upstream's servers until issue #2 lands.",
   "permissions": {
     "allow": [
       "Bash(*)",
@@ -24,7 +24,13 @@
       "Bash(*headscale*)",
       "Bash(*tailscale*)",
       "Bash(*ssh *)",
-      "Bash(*scp *)"
+      "Bash(*scp *)",
+      "Bash(just start*)",
+      "Bash(npm start*)",
+      "Bash(npm run start*)",
+      "Bash(nix run .*)",
+      "Bash(*electron .*)",
+      "Bash(*bin/hovrly*)"
     ],
     "deny": [
       "Edit(**/.tack/pins.lock.json)",

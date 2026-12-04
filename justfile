@@ -21,7 +21,8 @@ build:
 install:
     npm ci --ignore-scripts
 
-# Run the app from source on the dev shell's Electron.
+# Run the app from source on the dev shell's Electron. Until issue #2 lands,
+# it connects to upstream's servers on startup (db.hovrly.com, app.hovrly.com).
 start:
     DEV=true electron .
 
