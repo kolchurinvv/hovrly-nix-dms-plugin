@@ -1,11 +1,19 @@
 {
   description = "hovrly-nix-dms-plugin";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-
-  outputs = { self, nixpkgs }:
+  # The inputs are tack pins: declared in .tack/pins.toml, locked in
+  # .tack/pins.lock.json. `tack update` moves them; there is no flake.lock.
+  outputs =
+    { self, ... }@args:
     let
-      systems = [ "x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin" ];
+      inputs = (import ./.tack) { overrides = args.tackOverrides or { }; };
+      inherit (inputs) nixpkgs;
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+        "x86_64-darwin"
+        "aarch64-darwin"
+      ];
       forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
     in
     {
