@@ -14,9 +14,10 @@ build scripts for macOS only. The user wants one environment that carries
 everything needed to work on the project, with its pins managed by tack and a
 flake on top.
 
-At the pin, nixpkgs ships Electron 35 to 45 and no Electron 13. The app's
-preload and renderer use `electron.remote`, which Electron 14 removed, so it
-cannot run on any of them unchanged. The options were:
+At the pin, nixpkgs ships Electron 41, 43, 44 and 45. Every other major,
+Electron 13 included, is removed and fails to evaluate. The app's preload and
+renderer use `electron.remote`, which Electron 14 removed, so it cannot work
+on any of them unchanged. The options were:
 
 - pin the official Electron 13 binary, which is end-of-life;
 - port to `@electron/remote` now;
@@ -46,8 +47,10 @@ The user plans to modernize the code.
   as a tack pin (`tack add`). Pins move with `tack update`, and only when the
   user asks.
 - New code targets the pinned Electron, never Electron 13's APIs.
-- Until the port lands, the package builds but the app doesn't start, and
-  `just start` fails the same way.
+- Until the port lands, the package builds, but the app can't work: its
+  renderer depends on `electron.remote`. Nobody has started it to see how it
+  fails, because startup contacts upstream's servers (#2), so how far startup
+  gets is unknown.
 - package.json keeps its macOS scripts (electron-builder `--mac`, a `codesign`
   postinstall), but the flake uses neither.
 - Moving the nixpkgs pin can move Electron's major version, so check the app
@@ -55,7 +58,9 @@ The user plans to modernize the code.
 
 ## Enforcement
 
-`nix flake check` checks that the package builds against the pinned Electron,
-that the Nix files are formatted, and that the agent kit is intact. Nothing
-yet checks that the app runs, and nothing stops a flake input from being added
-alongside the tack pins.
+`nix flake check` checks that the package builds, that the Nix files are
+formatted, and that the agent kit is intact. The build only installs the
+JavaScript and never loads it, so it passes on code that calls removed
+Electron APIs: nothing enforces the Electron target yet. Nothing checks that
+the app runs, and nothing stops a flake input from being added alongside the
+tack pins.
