@@ -122,22 +122,22 @@ after the kit's numbered modules. See `ai/06`.
 
 | Binding | Here |
 |---|---|
-| `<gate-command>` | TODO: The command that runs the checks before a commit, and what to do where it can't run. |
-| `<base>` branch | TODO: The branch changes merge into. |
-| Branches and commits | TODO: The repository's naming and message format. |
-| Decision records | TODO: Where architecture and stack decisions are written down. |
-| `<project-docs>` (`ai/06`) | TODO: Where this repository keeps its own docs (runbooks, specs, test plans, checklists), for example `docs/` with `docs/runbooks/`. Never under `ai/`, which the kit replaces on every update. |
-| Status docs (rule 5) | TODO: The README or roadmap that must stay current. |
-| Generated baselines (rule 3) | TODO: Snapshots, fixtures, migrations, lockfiles: files agents must never rewrite unasked. |
-| `<read-back>` (`ai/10`) | TODO: How tests read a stored record back from the real store: the database or store, the helper or test handle, how test data is isolated. `none: <why>` if nothing persists. |
-| `<floors>` (`ai/11`) | TODO: Where the floors are configured, the command that enforces them (part of the gate), and the current global numbers. `none: <why>` if nothing is measured yet. |
-| `<exemptions>` (`ai/11`) | TODO: Where each family of gates keeps its exemption registry. `none: <why>` if no gate takes exemptions. |
-| `<static-checks>` (`ai/12`) | TODO: The type-check, lint, format and guard commands, whether warnings fail, and the invariants the guards hold. State gaps (`none: no lint gate yet`). |
-| Quality gates (rule 4) | TODO: The checks that may only get stricter. |
-| CI (rule 6) | TODO: What runs on which event, and how to watch it. |
-| Adversarial review (core 10) | TODO: How independent review is run here: which tool or agent, and who decides on a further round (`ai/08`: one review; more only when the user asks). |
-| Agent definitions | TODO: Where agent and skill files live. |
-| Memory root | TODO: Where shared agent memory lives, or none. |
+| `<gate-command>` | none: the repository has no tests, linter, formatter or type checker, and nothing builds on Linux (`npm install` runs a `postinstall` that calls macOS's `codesign`, and `npm run build` targets macOS only). Until a gate exists, run `ai/sync.sh --check .` after changing `AGENTS.md`, `CLAUDE.md` or `ai/`, and report everything else as unverified. |
+| `<base>` branch | `master` on `origin`. It changes only through merged pull requests. |
+| Branches and commits | A bare repository with sibling worktrees. Changes reach `master` only through pull requests, the user's decision on 2026-12-04; the two commits before the kit predate it.<br><br>**Layout.** The repository folder holds `.bare/`, `agent-memory/` (see Memory root) and one folder per branch: `master/`, plus one named after each other branch. Never commit straight to `master`, and never switch branches inside a folder (`ai/01`).<br><br>**Starting work.** From the repository folder: `git -C .bare fetch origin`, then `git -C .bare worktree add --no-track -b <branch> ../<branch> origin/master`, or start from another branch when the work builds on it.<br><br>**Names and messages.** The repository has no convention of its own yet. Branches are short kebab-case names of the change. Commits follow the user's own rules: Conventional Commits (`type(scope): subject`), a body that says what changed and why, one concern per commit.<br><br>**Reaching `master`.** `gh pr create --base master --head <branch>`. The merge style (merge commit or squash) isn't decided yet: ask the user at the first merge, and record the answer here. |
+| Decision records | None yet. The first goes in `docs/decisions/D1-<slug>.md`, from `ai/templates/decision-record.md`. Until then, stack and architecture decisions come from the user, including where this repository takes the Hovrly Electron app it currently holds. |
+| `<project-docs>` (`ai/06`) | `docs/`, which doesn't exist yet: decision records in `docs/decisions/`, runbooks in `docs/runbooks/` once there is one, other specs directly under `docs/`. Never under `ai/`. |
+| Status docs (rule 5) | `README.md`. Gap: it is still upstream Hovrly's README (Homebrew install, upstream contacts) and says nothing about this repository's purpose or status. |
+| Generated baselines (rule 3) | `flake.lock`, once one is committed: change it only when the user asks, in a commit of its own. `package-lock.json` is gitignored, so npm dependencies aren't pinned (a gap). No snapshots, fixtures or migrations. |
+| `<read-back>` (`ai/10`) | none: there are no tests. The app persists its clocks and view options through `electron-settings` (`settings.setSync` in `app/clock.js`), and only reads from MySQL (`app/db.js`). The first test that writes a setting should read it back with `settings.getSync` from a settings file of its own. |
+| `<floors>` (`ai/11`) | none: no tests, so no coverage is measured. |
+| `<exemptions>` (`ai/11`) | none: no gate takes exemptions. |
+| `<static-checks>` (`ai/12`) | none: no type checker (the code is plain JavaScript), no linter, no format check and no guard scripts. |
+| Quality gates (rule 4) | None yet beyond `ai/sync.sh --check .`. Every check added later joins this row, and may only get stricter. |
+| CI (rule 6) | none: `.github/` holds only `FUNDING.yml`, so a push runs nothing and there is nothing to watch. Say so in the report rather than implying a green run. Running `ai/sync.sh --check .` in CI is a separate change (`ai/INSTALL.md` step 5). |
+| Adversarial review (core 10) | One pass by a fresh agent that follows `ai/agents/adversary.md`, given the request and the diff rather than the author's summary, and told that this repository has no gate and no CI. Every finding gets an answer: fixed, rebutted with evidence, or held for the user. Another round happens only when the user asks. No repository-specific review tool. |
+| Agent definitions | `ai/agents/*.md`, from the kit, used in any tool by telling an agent to follow the file. The repository has no agents or skills of its own and no tool-specific copies; if a tool needs one, it is a thin loader (`ai/providers.md` § Loading the kit's agents). |
+| Memory root | `agent-memory/` in the repository folder, beside `.bare/` (from a worktree: `../agent-memory/`), laid out as `ai/04` describes, with `MEMORY.md` as its index. Every worktree shares it. It sits outside the repository and isn't tracked: the user's decision on 2026-12-04, which overrides core rule 9 for memory. Other tools read and write it directly. Claude Code reaches it through a symlink: its own memory folder for this repository, `~/.claude/projects/<slug>/memory`, where `<slug>` is the path of `.bare/` with every character other than a letter or digit replaced by `-`, links to `agent-memory/`. Both are machine-local, so a new clone recreates them. |
 | Autonomy | TODO: What agents may do without asking. |
 | `Feedback (star-pupil)` | off |
 | The kit itself | Vendored from ord-ai-n (version in `ai/.kit-manifest`). Update by re-running the installer; never edit `ai/` or the block above. |
