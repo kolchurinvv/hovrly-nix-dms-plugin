@@ -41,9 +41,12 @@ function get(key) {
     return settings.getSync(key)
 }
 
-// Flips an on/off option.
+// Flips an on/off option, as the app always has: compact counts anything
+// but 'on' as off, and the other options count anything but 'off' as on.
 function toggle(key) {
-    settings.setSync(key, settings.getSync(key) == 'off' ? 'on' : 'off')
+    let value = settings.getSync(key)
+    let isOn = key == 'compact' ? value == 'on' : value != 'off'
+    settings.setSync(key, isOn ? 'off' : 'on')
 }
 
 function clocks() {

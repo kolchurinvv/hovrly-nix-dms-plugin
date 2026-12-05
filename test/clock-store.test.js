@@ -52,6 +52,14 @@ test('toggle flips a stored option between on and off', () => {
     assert.deepEqual(readStore(dir), { compact: 'off', date: 'off' })
 })
 
+test('toggle treats a compact that isn\'t on as off, and other options that aren\'t off as on', () => {
+    // As in the original handlers in app/clock.js: compact tested for 'on',
+    // the others for 'off'.
+    const dir = newStore({ compact: true, date: true })
+    run(dir, [['toggle', 'compact'], ['toggle', 'date'], ['toggle', 'collapse']])
+    assert.deepEqual(readStore(dir), { compact: 'on', date: 'off', collapse: 'off' })
+})
+
 test('addClock stores a new clock after the others', () => {
     const dir = newStore({ clocks: [berlin] })
     assert.deepEqual(run(dir, [['addClock', tokyo]]), [true])
