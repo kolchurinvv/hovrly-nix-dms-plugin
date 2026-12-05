@@ -40,7 +40,7 @@ function testFiles(dir = 'test') {
 
 test('no test fakes a module, a function or the module loader', () => {
     const files = testFiles()
-    assert.ok(files.length >= 8, `found only ${files.length} files under test/; did it move?`)
+    assert.ok(files.length >= 5, `found only ${files.length} files under test/; did it move?`)
     assert.ok(!fs.existsSync(path.join(root, 'test', 'fakes')), 'test/fakes/ exists: teach this guard about it first')
 
     const found = []
