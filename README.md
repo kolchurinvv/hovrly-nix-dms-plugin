@@ -10,6 +10,35 @@ brew install hovrly
 Or
 Download App from **<a href="https://hovrly.com" target="_blank">hovrly.com</a>**
 
+## Development
+
+This repository builds on upstream Hovrly. The tools for working on it come
+from the Nix flake, whose inputs are [tack](https://search.nixos.org/packages?query=tack)
+pins in `.tack/` (see `docs/decisions/D1-nix-dev-environment.md`). The npm
+dependencies install from `package-lock.json` with `just install`.
+
+```sh
+nix develop    # Node, Electron, tack, just, treefmt
+just           # list the commands
+just check     # the gate: Nix formatting, the agent kit, the package build, the tests
+just install   # npm dependencies, without install scripts
+just test      # the tests and their coverage floors (test/floors.json)
+just start     # run the app from source
+just build     # the Nix package, into ./result
+```
+
+Starting the app, by `just start` or the built package, connects to upstream
+Hovrly's servers: its MySQL at `db.hovrly.com` and update checks at
+`app.hovrly.com`. Making it fully local is
+[#2](https://github.com/kolchurinvv/hovrly-nix-dms-plugin/issues/2).
+
+**Status:** the package builds, but the app can't work yet. It uses
+`electron.remote`, which Electron 14 removed, and the oldest Electron nixpkgs
+ships at the pin is 41. This comes from reading the code: the app hasn't been
+started (see above). Porting it to current Electron is the next step.
+
+AI agents working here follow `AGENTS.md`.
+
 ## Contact Us
 Telegram — **<a href="https://t.me/hovrly_feedback" target="_blank">@hovrly_feedback</a>**
 or
