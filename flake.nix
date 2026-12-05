@@ -65,6 +65,8 @@
           # The app runs on the electron above, so npm must not download the
           # Electron 13 binary package.json names.
           ELECTRON_SKIP_BINARY_DOWNLOAD = "1";
+          # The store tests run the app's code in this Electron.
+          ELECTRON = pkgs.lib.getExe pkgs.electron;
         };
       });
     };
