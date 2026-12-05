@@ -1,6 +1,6 @@
 {
   "_comment": "Coverage floors and the minimum test count (ai/11). Each floor sits just under what was measured on the date in `set`. Raise a floor when its measure rises well above it. Lowering one, or shrinking what is measured, needs the user's approval in the commit message. test/support/floors.mjs enforces this file in `npm test`, which `nix flake check` runs. Only the modules listed under areas have floors; the rest of app/ has no tests yet.",
-  "minTests": 35,
+  "minTests": 36,
   "global": {
     "lines": 99,
     "branches": 96,
