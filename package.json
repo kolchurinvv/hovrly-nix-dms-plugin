@@ -40,7 +40,7 @@
     "electron-notarize": "^1.0.0",
     "electron-positioner": "^4.1.0",
     "electron-settings": "^4.0.2",
-    "mysql2": "^2.2.5",
+    "mysql2": "^3.26.1",
     "sortablejs": "^1.13.0"
   }
 }

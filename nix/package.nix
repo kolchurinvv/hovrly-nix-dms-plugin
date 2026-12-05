@@ -34,7 +34,7 @@ buildNpmPackage {
     );
   };
 
-  npmDepsHash = "sha256-zdL2Uypu7691Onm0F3ltSmqNfTs0uFTjuNAKmUFm5BU=";
+  npmDepsHash = "sha256-uJ7e+FhR/nkNA1G3JteEKthqMwN/dCygruSAQpE540E=";
 
   # package.json's postinstall calls macOS's codesign, and the electron
   # package's install script downloads Electron 13. Neither may run here:
