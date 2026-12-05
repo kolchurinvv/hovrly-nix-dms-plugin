@@ -1,7 +1,7 @@
 # D1: Develop in a Nix flake on tack pins, targeting nixpkgs' current Electron
 
 - **Date:** 2026-12-04
-- **Status:** accepted
+- **Status:** accepted; amended by D2
 - **Decided by:** the user: tack for the pins, the flake's outputs, a
   justfile, and modernizing the code. Which Electron to target the user left
   to the agent, as "whichever fits the vision of us updating the project
