@@ -67,9 +67,10 @@
             pkgs.gh
             (formatterFor pkgs)
           ];
-          # The app runs on the electron above, so npm must not download the
-          # Electron 13 binary package.json names.
-          ELECTRON_SKIP_BINARY_DOWNLOAD = "1";
+          # The app runs on the electron above. The electron npm package
+          # downloads its own binary the first time anything resolves it, as
+          # `npm start` does through node_modules/.bin, so point it here.
+          ELECTRON_OVERRIDE_DIST_PATH = "${pkgs.electron}/bin";
           # The store tests run the app's code in this Electron.
           ELECTRON = pkgs.lib.getExe pkgs.electron;
         };

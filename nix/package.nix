@@ -36,11 +36,11 @@ buildNpmPackage {
 
   npmDepsHash = "sha256-klpZ5KdbrR7U8xfO+efe/m0GoUqJ+mXgxD03hnvacis=";
 
-  # package.json's postinstall calls macOS's codesign, and the electron
-  # package's install script downloads Electron 13. Neither may run here:
-  # the app runs on nixpkgs' Electron instead.
+  # package.json's postinstall calls macOS's codesign, which may not run
+  # here. The app runs on nixpkgs' Electron, never the electron npm
+  # package's binary, which that package would download only when something
+  # resolves it.
   npmFlags = [ "--ignore-scripts" ];
-  env.ELECTRON_SKIP_BINARY_DOWNLOAD = "1";
 
   # `npm run build` is electron-builder for macOS; the app ships as source.
   dontNpmBuild = true;

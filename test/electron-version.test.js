@@ -2,7 +2,8 @@
 
 // package.json declares the Electron the app runs on. Under D1 that is
 // nixpkgs' Electron, the one ELECTRON names in the dev shell and in the Nix
-// check, and npm never downloads the one package.json names. So nothing else
+// check. The dev shell points the electron npm package at it too, so the
+// version package.json names is never the binary that runs, and nothing else
 // notices when the two drift apart, as they had when package.json still said
 // 13.1.0 and the app ran on 45. Moving the nixpkgs pin to a new Electron
 // fails here until package.json and its lock follow.
