@@ -47,7 +47,7 @@
         # The app builds.
         package = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
-        # `npm test` passes, coverage floors included, with the store tests
+        # `pnpm test` passes, coverage floors included, with the store tests
         # running in this Electron.
         tests = self.packages.${pkgs.stdenv.hostPlatform.system}.default.override { withTests = true; };
       });
@@ -61,15 +61,18 @@
         default = pkgs.mkShell {
           packages = [
             pkgs.nodejs
+            # The same major the package builds with (nix/package.nix).
+            pkgs.pnpm_12
             pkgs.electron
             pkgs.tack
             pkgs.just
             pkgs.gh
             (formatterFor pkgs)
           ];
-          # The app runs on the electron above, so npm must not download the
-          # Electron 13 binary package.json names.
-          ELECTRON_SKIP_BINARY_DOWNLOAD = "1";
+          # The app runs on the electron above. The electron npm package
+          # downloads its own binary the first time anything resolves it, as
+          # `pnpm start` does through node_modules/.bin, so point it here.
+          ELECTRON_OVERRIDE_DIST_PATH = "${pkgs.electron}/bin";
           # The store tests run the app's code in this Electron.
           ELECTRON = pkgs.lib.getExe pkgs.electron;
         };

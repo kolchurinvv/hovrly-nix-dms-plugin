@@ -83,7 +83,7 @@ export default async function* floors(source) {
     }
 
     if (!summary) {
-        problems.push('no coverage report arrived: run with --experimental-test-coverage, as `npm test` does')
+        problems.push('no coverage report arrived: run with --experimental-test-coverage, as `pnpm test` does')
     } else {
         check('all files', summary.totals, config.global)
         for (const [file, floor] of Object.entries(config.areas || {})) {

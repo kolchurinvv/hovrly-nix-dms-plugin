@@ -14,14 +14,15 @@ Download App from **<a href="https://hovrly.com" target="_blank">hovrly.com</a>*
 
 This repository builds on upstream Hovrly. The tools for working on it come
 from the Nix flake, whose inputs are [tack](https://search.nixos.org/packages?query=tack)
-pins in `.tack/` (see `docs/decisions/D1-nix-dev-environment.md`). The npm
-dependencies install from `package-lock.json` with `just install`.
+pins in `.tack/` (see `docs/decisions/D1-nix-dev-environment.md`). The
+JavaScript dependencies install with pnpm from `pnpm-lock.yaml` (`just install`,
+see `docs/decisions/D3-pnpm.md`).
 
 ```sh
-nix develop    # Node, Electron, tack, just, treefmt
+nix develop    # Node, pnpm, Electron, tack, just, treefmt
 just           # list the commands
 just check     # the gate: Nix formatting, the agent kit, the package build, the tests
-just install   # npm dependencies, without install scripts
+just install   # the dependencies, from the lock, without install scripts
 just test      # the tests and their coverage floors (test/floors.json)
 just start     # run the app from source
 just build     # the Nix package, into ./result
@@ -32,10 +33,18 @@ Hovrly's servers: its MySQL at `db.hovrly.com` and update checks at
 `app.hovrly.com`. Making it fully local is
 [#2](https://github.com/kolchurinvv/hovrly-nix-dms-plugin/issues/2).
 
-**Status:** the package builds, but the app can't work yet. It uses
-`electron.remote`, which Electron 14 removed, and the oldest Electron nixpkgs
-ships at the pin is 41. This comes from reading the code: the app hasn't been
-started (see above). Porting it to current Electron is the next step.
+**Status:** the npm dependencies the app needs in development mode are at
+their latest stable releases, Electron's included: `package.json` declares
+45.6.1. Under Nix the app runs on nixpkgs' Electron, which is 45.4.1 at the
+pin and the newest nixpkgs ships. The dev shell points the npm package at that
+binary, and outside Nix npm downloads the declared one (see
+`docs/decisions/D2-electron-npm-latest-nixpkgs-binary.md`). A test fails if
+the two stop sharing a major version. The macOS packaging tools,
+`electron-builder` and `electron-notarize`, are still the versions upstream
+left. The package builds, but the app can't work yet: it uses
+`electron.remote`, which Electron 14 removed. This comes from reading the
+code, since nobody has started the app yet (see above). Porting it to current
+Electron is the next step.
 
 AI agents working here follow `AGENTS.md`.
 
