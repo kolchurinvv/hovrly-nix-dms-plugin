@@ -20,8 +20,9 @@ dependencies install from `package-lock.json` with `just install`.
 ```sh
 nix develop    # Node, Electron, tack, just, treefmt
 just           # list the commands
-just check     # the gate: Nix formatting, the agent kit, the package build
+just check     # the gate: Nix formatting, the agent kit, the package build, the tests
 just install   # npm dependencies, without install scripts
+just test      # the tests and their coverage floors (test/floors.json)
 just start     # run the app from source
 just build     # the Nix package, into ./result
 ```
