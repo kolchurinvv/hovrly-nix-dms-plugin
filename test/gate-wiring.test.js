@@ -54,6 +54,26 @@ test('CI runs the gate on pull requests into master, and nowhere else', () => {
     for (const [, action, ref] of actions) assert.match(ref, /^[0-9a-f]{40}$/, `${action} is pinned to a commit`)
 })
 
+test('master\'s ruleset requires an up-to-date gate and squash merges, and lets nobody bypass it', () => {
+    assert.deepEqual(fs.readdirSync(path.join(root, '.github', 'rulesets')), ['master.json'])
+    const ruleset = JSON.parse(read('.github/rulesets/master.json'))
+    assert.equal(ruleset.target, 'branch')
+    assert.equal(ruleset.enforcement, 'active')
+    assert.deepEqual(ruleset.conditions, { ref_name: { include: ['refs/heads/master'], exclude: [] } })
+    assert.deepEqual(ruleset.bypass_actors, [], 'nobody bypasses it: the user\'s ruling of 2026-12-05')
+
+    const rules = Object.fromEntries(ruleset.rules.map(rule => [rule.type, rule.parameters || {}]))
+    assert.deepEqual(Object.keys(rules).sort(), ['deletion', 'non_fast_forward', 'pull_request', 'required_status_checks'])
+    assert.deepEqual(rules.pull_request.allowed_merge_methods, ['squash'])
+
+    // Strict: a pull request merges only while it contains master, so the
+    // squash commit is the tree `gate` checked and master needs no run of its own.
+    const checks = rules.required_status_checks
+    assert.equal(checks.strict_required_status_checks_policy, true)
+    const job = read('.github/workflows/gate.yml').match(/^jobs:\n {2}gate:\n {4}name: (\S+)\n/m)[1]
+    assert.deepEqual(checks.required_status_checks, [{ context: job, integration_id: 15368 }], 'the required check is the gate job, run by GitHub Actions')
+})
+
 test('no gate step is allowed to fail quietly', () => {
     for (const file of ['justfile', 'flake.nix', 'nix/package.nix', 'package.json', '.github/workflows/gate.yml']) {
         const source = read(file)

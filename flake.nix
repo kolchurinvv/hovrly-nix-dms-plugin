@@ -64,6 +64,7 @@
             pkgs.electron
             pkgs.tack
             pkgs.just
+            pkgs.gh
             (formatterFor pkgs)
           ];
           # The app runs on the electron above, so npm must not download the

@@ -1,5 +1,5 @@
 # Everyday commands. Run them in the dev shell (`nix develop`), which has
-# just, npm, electron and tack; `check`, `fmt` and `build` only need nix.
+# just, npm, electron, tack and gh; `check`, `fmt` and `build` only need nix.
 
 # List the recipes.
 default:
@@ -37,3 +37,16 @@ update *PINS:
 # Show how far the pins have drifted upstream, without writing the lock.
 look:
     tack look
+
+# Apply .github/rulesets/master.json on GitHub: update the ruleset named
+# master, or create it. Needs a token that administers the repository.
+ruleset:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    repo=kolchurinvv/hovrly-nix-dms-plugin
+    id=$(gh api "repos/$repo/rulesets" --jq '.[] | select(.name == "master") | .id')
+    if [ -n "$id" ]; then
+        gh api -X PUT "repos/$repo/rulesets/$id" --input .github/rulesets/master.json --jq '"updated ruleset \(.id)"'
+    else
+        gh api -X POST "repos/$repo/rulesets" --input .github/rulesets/master.json --jq '"created ruleset \(.id)"'
+    fi
