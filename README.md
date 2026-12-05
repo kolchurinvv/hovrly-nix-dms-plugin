@@ -14,14 +14,15 @@ Download App from **<a href="https://hovrly.com" target="_blank">hovrly.com</a>*
 
 This repository builds on upstream Hovrly. The tools for working on it come
 from the Nix flake, whose inputs are [tack](https://search.nixos.org/packages?query=tack)
-pins in `.tack/` (see `docs/decisions/D1-nix-dev-environment.md`). The npm
-dependencies install from `package-lock.json` with `just install`.
+pins in `.tack/` (see `docs/decisions/D1-nix-dev-environment.md`). The
+JavaScript dependencies install with pnpm from `pnpm-lock.yaml` (`just install`,
+see `docs/decisions/D3-pnpm.md`).
 
 ```sh
-nix develop    # Node, Electron, tack, just, treefmt
+nix develop    # Node, pnpm, Electron, tack, just, treefmt
 just           # list the commands
 just check     # the gate: Nix formatting, the agent kit, the package build, the tests
-just install   # npm dependencies, without install scripts
+just install   # the dependencies, from the lock, without install scripts
 just test      # the tests and their coverage floors (test/floors.json)
 just start     # run the app from source
 just build     # the Nix package, into ./result
