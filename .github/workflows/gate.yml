@@ -1,0 +1,30 @@
+# The repository's gate on every pull request into master: `nix flake check`,
+# which runs the Nix formatting check, the agent kit check, the package build,
+# and the tests with their coverage floors. A pull request's run checks
+# GitHub's merge of it into master. Pull requests squash-merge, so master gets
+# the tree checked here, and nothing runs again on master (the user's
+# decision, 2026-12-05). test/gate-wiring.test.js pins this file.
+name: gate
+
+on:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31.11.5
+      - run: nix flake check -L

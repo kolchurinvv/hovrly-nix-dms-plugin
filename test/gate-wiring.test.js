@@ -41,8 +41,20 @@ test('npm test measures coverage, enforces the floors and runs every test file',
         + "'test/*.test.js'")
 })
 
+test('CI runs the gate on pull requests into master, and nowhere else', () => {
+    assert.deepEqual(fs.readdirSync(path.join(root, '.github', 'workflows')), ['gate.yml'])
+    const workflow = read('.github/workflows/gate.yml')
+    assert.match(workflow, /^on:\n {2}pull_request:\n {4}branches: \[master\]\n\n/m, 'the trigger is pull requests into master')
+    assert.doesNotMatch(workflow, /^ {2}(push|schedule|workflow_dispatch|workflow_run|merge_group):/m, 'only pull requests trigger it')
+    assert.match(workflow, /^jobs:\n {2}gate:\n {4}name: gate\n/m, 'one job, named gate')
+    assert.deepEqual([...workflow.matchAll(/^ +(?:- )?run: (.*)$/gm)].map(match => match[1]), ['nix flake check -L'])
+    const actions = [...workflow.matchAll(/uses: ([^@\s]+)@(\S+)/g)]
+    assert.ok(actions.length >= 2, 'the job checks out the code and installs Nix')
+    for (const [, action, ref] of actions) assert.match(ref, /^[0-9a-f]{40}$/, `${action} is pinned to a commit`)
+})
+
 test('no gate step is allowed to fail quietly', () => {
-    for (const file of ['justfile', 'flake.nix', 'nix/package.nix', 'package.json']) {
+    for (const file of ['justfile', 'flake.nix', 'nix/package.nix', 'package.json', '.github/workflows/gate.yml']) {
         const source = read(file)
         assert.ok(!/\|\|\s*true/.test(source), `${file} has "|| true"`)
         assert.ok(!/continue-on-error/.test(source), `${file} has continue-on-error`)
