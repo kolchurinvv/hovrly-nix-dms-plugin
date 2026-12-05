@@ -34,7 +34,7 @@ buildNpmPackage {
     );
   };
 
-  npmDepsHash = "sha256-klpZ5KdbrR7U8xfO+efe/m0GoUqJ+mXgxD03hnvacis=";
+  npmDepsHash = "sha256-rqKbQ1+dvygVgkWcNnmIuq0ssrIxgDlbLIt9ZALbZng=";
 
   # package.json's postinstall calls macOS's codesign, which may not run
   # here. The app runs on nixpkgs' Electron, never the electron npm
