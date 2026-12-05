@@ -32,10 +32,14 @@ Hovrly's servers: its MySQL at `db.hovrly.com` and update checks at
 `app.hovrly.com`. Making it fully local is
 [#2](https://github.com/kolchurinvv/hovrly-nix-dms-plugin/issues/2).
 
-**Status:** the package builds, but the app can't work yet. It uses
-`electron.remote`, which Electron 14 removed, and the oldest Electron nixpkgs
-ships at the pin is 41. This comes from reading the code: the app hasn't been
-started (see above). Porting it to current Electron is the next step.
+**Status:** the dependencies the app needs in development mode are at their
+latest stable releases. It runs on nixpkgs' Electron, 45.4.1 at the pin, and
+`package.json` declares that exact version: a test fails if the two drift
+apart. The macOS packaging tools, `electron-builder` and `electron-notarize`,
+are still the versions upstream left. The package builds, but the app can't
+work yet: it uses `electron.remote`, which Electron 14 removed. This comes
+from reading the code, since nobody has started the app yet (see above).
+Porting it to current Electron is the next step.
 
 AI agents working here follow `AGENTS.md`.
 
