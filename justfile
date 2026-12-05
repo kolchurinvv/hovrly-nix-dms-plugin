@@ -5,9 +5,13 @@
 default:
     @just --list
 
-# The gate: Nix formatting, the agent kit, and the package build.
+# The gate: Nix formatting, the agent kit, the package build, and the tests.
 check:
     nix flake check -L
+
+# Run the tests with their coverage floors, from source (after `just install`).
+test:
+    npm test
 
 # Format the Nix files.
 fmt:

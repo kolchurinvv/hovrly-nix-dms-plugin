@@ -46,6 +46,10 @@
 
         # The app builds.
         package = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
+
+        # `npm test` passes, coverage floors included, with the store tests
+        # running in this Electron.
+        tests = self.packages.${pkgs.stdenv.hostPlatform.system}.default.override { withTests = true; };
       });
 
       packages = forAllSystems (pkgs: rec {

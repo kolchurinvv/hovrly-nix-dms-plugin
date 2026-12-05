@@ -3,6 +3,9 @@
   buildNpmPackage,
   electron,
   makeWrapper,
+  # Also take test/ and run `npm test` against this Electron before
+  # installing: the flake's `tests` check. The package itself doesn't.
+  withTests ? false,
 }:
 
 let
@@ -14,11 +17,14 @@ buildNpmPackage {
 
   src = lib.fileset.toSource {
     root = ../.;
-    fileset = lib.fileset.unions [
-      ../package.json
-      ../package-lock.json
-      ../app
-    ];
+    fileset = lib.fileset.unions (
+      [
+        ../package.json
+        ../package-lock.json
+        ../app
+      ]
+      ++ lib.optional withTests ../test
+    );
   };
 
   npmDepsHash = "sha256-zdL2Uypu7691Onm0F3ltSmqNfTs0uFTjuNAKmUFm5BU=";
@@ -33,6 +39,14 @@ buildNpmPackage {
   dontNpmBuild = true;
 
   nativeBuildInputs = [ makeWrapper ];
+
+  doCheck = withTests;
+  # Electron needs a writable home; the store tests find it through ELECTRON.
+  checkPhase = ''
+    runHook preCheck
+    HOME=$TMPDIR ELECTRON=${lib.getExe electron} npm test
+    runHook postCheck
+  '';
 
   postInstall = ''
     makeWrapper ${lib.getExe electron} $out/bin/${manifest.name} \
