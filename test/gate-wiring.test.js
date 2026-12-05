@@ -47,6 +47,7 @@ test('CI runs the gate on pull requests into master, and nowhere else', () => {
     assert.match(workflow, /^on:\n {2}pull_request:\n {4}branches: \[master\]\n\n/m, 'the trigger is pull requests into master')
     assert.doesNotMatch(workflow, /^ {2}(push|schedule|workflow_dispatch|workflow_run|merge_group):/m, 'only pull requests trigger it')
     assert.match(workflow, /^jobs:\n {2}gate:\n {4}name: gate\n/m, 'one job, named gate')
+    assert.doesNotMatch(workflow, /^\s*(- )?if:/m, 'no if: anywhere: a skipped job or step concludes success with no gate run')
     assert.deepEqual([...workflow.matchAll(/^ +(?:- )?run: (.*)$/gm)].map(match => match[1]), ['nix flake check -L'])
     const actions = [...workflow.matchAll(/uses: ([^@\s]+)@(\S+)/g)]
     assert.ok(actions.length >= 2, 'the job checks out the code and installs Nix')
