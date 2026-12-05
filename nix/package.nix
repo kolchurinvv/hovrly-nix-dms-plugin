@@ -23,7 +23,14 @@ buildNpmPackage {
         ../package-lock.json
         ../app
       ]
-      ++ lib.optional withTests ../test
+      # The tests, and the gate files test/gate-wiring.test.js pins.
+      ++ lib.optionals withTests [
+        ../test
+        ../justfile
+        ../flake.nix
+        ../nix
+        ../.github
+      ]
     );
   };
 
