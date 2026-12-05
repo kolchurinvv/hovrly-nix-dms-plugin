@@ -33,14 +33,17 @@ Hovrly's servers: its MySQL at `db.hovrly.com` and update checks at
 [#2](https://github.com/kolchurinvv/hovrly-nix-dms-plugin/issues/2).
 
 **Status:** the npm dependencies the app needs in development mode are at
-their latest stable releases. The app runs on nixpkgs' Electron, 45.4.1 at the
-pin and the newest nixpkgs ships, while npm's latest is 45.6.1. `package.json`
-declares 45.4.1 exactly, and a test fails if the declared version and the one
-that runs drift apart. The macOS packaging tools, `electron-builder` and
-`electron-notarize`, are still the versions upstream left. The package builds,
-but the app can't work yet: it uses `electron.remote`, which Electron 14
-removed. This comes from reading the code, since nobody has started the app
-yet (see above). Porting it to current Electron is the next step.
+their latest stable releases, Electron's included: `package.json` declares
+45.6.1. Under Nix the app runs on nixpkgs' Electron, which is 45.4.1 at the
+pin and the newest nixpkgs ships. The dev shell points the npm package at that
+binary, and outside Nix npm downloads the declared one (see
+`docs/decisions/D2-electron-npm-latest-nixpkgs-binary.md`). A test fails if
+the two stop sharing a major version. The macOS packaging tools,
+`electron-builder` and `electron-notarize`, are still the versions upstream
+left. The package builds, but the app can't work yet: it uses
+`electron.remote`, which Electron 14 removed. This comes from reading the
+code, since nobody has started the app yet (see above). Porting it to current
+Electron is the next step.
 
 AI agents working here follow `AGENTS.md`.
 
