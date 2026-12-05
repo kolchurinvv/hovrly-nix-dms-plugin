@@ -2,7 +2,7 @@
 
 // Pins the gate's wiring (ai/11 rule 9), so a refactor can't quietly drop a
 // gate: what `just check` runs, the members of the flake's checks, and how
-// `npm test` and the tests check run the suite.
+// `pnpm test` and the tests check run the suite.
 
 const test = require('node:test')
 const assert = require('node:assert/strict')
@@ -25,15 +25,15 @@ test('the flake\'s checks are format, agent-kit, package and tests', () => {
     assert.deepEqual(names, ['agent-kit', 'format', 'package', 'tests'])
 })
 
-test('the tests check runs npm test', () => {
+test('the tests check runs pnpm test', () => {
     const flake = read('flake.nix')
     assert.match(flake, /tests = self\.packages\.\$\{pkgs\.stdenv\.hostPlatform\.system\}\.default\.override \{ withTests = true; \};/)
     const nixPackage = read('nix/package.nix')
     assert.match(nixPackage, /doCheck = withTests;/)
-    assert.match(nixPackage, /checkPhase = ''\n\s+runHook preCheck\n\s+HOME=\$TMPDIR ELECTRON=\$\{lib\.getExe electron\} npm test\n\s+runHook postCheck\n/)
+    assert.match(nixPackage, /checkPhase = ''\n\s+runHook preCheck\n\s+HOME=\$TMPDIR ELECTRON=\$\{lib\.getExe electron\} pnpm test\n\s+runHook postCheck\n/)
 })
 
-test('npm test measures coverage, enforces the floors and runs every test file', () => {
+test('pnpm test measures coverage, enforces the floors and runs every test file', () => {
     const script = JSON.parse(read('package.json')).scripts.test
     assert.equal(script, "TZ=UTC node --test --experimental-test-coverage --test-coverage-include='app/**' "
         + '--test-reporter=spec --test-reporter-destination=stdout '

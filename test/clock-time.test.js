@@ -21,7 +21,7 @@ const newYork = { name: 'New York', full: 'New York, US', timezone: 'America/New
 const tokyo = { name: 'Tokyo', full: 'Tokyo, JP', timezone: 'Asia/Tokyo', tray: 0 }
 
 test('the tests run in UTC', () => {
-    assert.equal(new Date(0).getTimezoneOffset(), 0, 'run them with TZ=UTC, as npm test does')
+    assert.equal(new Date(0).getTimezoneOffset(), 0, 'run them with TZ=UTC, as pnpm test does')
 })
 
 test('formatTime shows 24-hour time with zero-padded hours and minutes', () => {

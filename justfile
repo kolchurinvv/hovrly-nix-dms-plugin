@@ -1,5 +1,5 @@
 # Everyday commands. Run them in the dev shell (`nix develop`), which has
-# just, npm, electron, tack and gh; `check`, `fmt` and `build` only need nix.
+# just, pnpm, electron, tack and gh; `check`, `fmt` and `build` only need nix.
 
 # List the recipes.
 default:
@@ -11,7 +11,7 @@ check:
 
 # Run the tests with their coverage floors, from source (after `just install`).
 test:
-    npm test
+    pnpm test
 
 # Format the Nix files.
 fmt:
@@ -21,9 +21,9 @@ fmt:
 build:
     nix build -L
 
-# Install npm dependencies from package-lock.json, skipping install scripts.
+# Install the dependencies from pnpm-lock.yaml, skipping install scripts.
 install:
-    npm ci --ignore-scripts
+    pnpm install --frozen-lockfile --ignore-scripts
 
 # Run the app from source on the dev shell's Electron. Until issue #2 lands,
 # it connects to upstream's servers on startup (db.hovrly.com, app.hovrly.com).

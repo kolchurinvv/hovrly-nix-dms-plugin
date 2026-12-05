@@ -10,7 +10,7 @@
     "build": "electron-builder build --mac --universal --publish never",
     "publish": "electron-builder build --mac --universal --publish always",
     "sign-dev-electron-app": "codesign --deep --force --verbose --sign - node_modules/electron/dist/Electron.app",
-    "postinstall": "npm run sign-dev-electron-app"
+    "postinstall": "pnpm run sign-dev-electron-app"
   },
   "author": "Treasy, OU",
   "private": true,
